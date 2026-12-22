@@ -13,7 +13,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
-from matplotlib.colors import LinearSegmentedColormap, ListedColormap  # noqa: E402
+from matplotlib.colors import ListedColormap  # noqa: E402
 
 from sandpile import add_grain, count_spanning_trees, identity, recurrent_configurations  # noqa: E402
 from sandpile.core import stabilize  # noqa: E402
@@ -21,9 +21,8 @@ from sandpile.core import stabilize  # noqa: E402
 INK = "#191919"
 INK_SECONDARY = "#666666"
 BLUE = "#257de0"
-# Ordinal blue steps for heights 1..4, and the sequential ramp for counts.
+# Ordinal blue steps for heights 1..4.
 HEIGHT_STEPS = ["#84b9f3", "#338ced", "#1b64be", "#0e3d7e"]
-SEQUENTIAL = ["#cce3fd", "#9dc8f7", "#6aabf1", "#338ced", "#2370cd", "#1757ac", "#0e3d7e"]
 
 plt.rcParams.update(
     {
@@ -58,36 +57,6 @@ def recurrent_start(shape: tuple[int, ...], rng: np.random.Generator) -> np.ndar
     """A recurrent configuration: stabilize a configuration above z_max."""
     two_d = 2 * len(shape)
     return stabilize(rng.integers(two_d, 2 * two_d, size=shape))[0]
-
-
-def figure_avalanche(out: Path, size: int = 128, seed: int = 3) -> None:
-    """Toppling numbers of the largest avalanche among a few hundred grains."""
-    rng = np.random.default_rng(seed)
-    eta = recurrent_start((size, size), rng)
-    best, best_eta, best_site = -1, eta, (0, 0)
-    for _ in range(400):
-        site = tuple(int(i) for i in rng.integers(size // 4, 3 * size // 4, size=2))
-        new_eta, avalanche = add_grain(eta, site)
-        if avalanche > best:
-            best, best_eta, best_site = avalanche, eta, site
-        eta = new_eta
-    shifted = best_eta.copy()
-    shifted[best_site] += 1
-    _, topplings = stabilize(shifted)
-    fig, ax = plt.subplots(figsize=(6, 6.4))
-    # Sites that never toppled stay on the white surface; the ramp starts at 1.
-    ramp = LinearSegmentedColormap.from_list("blue", SEQUENTIAL)
-    ramp.set_bad("#ffffff")
-    masked = np.ma.masked_equal(topplings, 0)
-    image = ax.imshow(masked, cmap=ramp, vmin=1, interpolation="nearest")
-    ax.set_axis_off()
-    ax.set_title(f"One avalanche: {best:,} topplings on a {size}×{size} box", loc="left")
-    bar = fig.colorbar(image, ax=ax, fraction=0.046, pad=0.02)
-    bar.set_label("number of topplings of each site (white: none)")
-    bar.outline.set_visible(False)
-    fig.tight_layout()
-    fig.savefig(out / "avalanche.png", dpi=110)
-    plt.close(fig)
 
 
 def figure_avalanche_sizes(
@@ -151,7 +120,6 @@ def main() -> None:
     args = parser.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
     figure_identity(args.out)
-    figure_avalanche(args.out)
     figure_avalanche_sizes(args.out)
     table = args.out / "matrix_tree.md"
     table.write_text(matrix_tree_table() + "\n", encoding="utf-8")

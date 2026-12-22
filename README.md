@@ -11,7 +11,7 @@ report numerically** and draws the classic pictures.
 
 <p align="center">
   <img src="docs/figures/identity.png" width="48%" alt="Identity element of the sandpile group on a 200 by 200 box">
-  <img src="docs/figures/avalanche.png" width="48%" alt="Toppling numbers of one large avalanche on a 128 by 128 box">
+  <img src="docs/figures/avalanche.gif" width="48%" alt="Animation of one avalanche on a 128 by 128 box, pass by pass">
 </p>
 
 **Left: the identity of the sandpile group.** The recurrent configurations form an abelian
@@ -25,9 +25,12 @@ from the toppling rule alone. On this 200×200 box, 55% of the sites have height
 3, 11% height 1 and 3% height 2. The pattern is observed numerically here; the report does not
 study it.
 
-**Right: one avalanche.** Toppling numbers of the largest avalanche among 400 grains added
-near the centre of a recurrent configuration. A single grain makes 65,794 topplings: the sites
-near the starting point topple up to 14 times, and white sites do not topple at all.
+**Right: one avalanche, pass by pass.** One grain is added near the centre of a recurrent
+configuration (the largest avalanche among 400 grains). In each pass every unstable site,
+shown in orange, topples once; the blue darkens with the number of topplings so far, and white
+sites never topple. The grain triggers 65,794 topplings over 1,715 passes. The script checks
+that the final state and the toppling numbers are exactly those of `stabilize`, which topples
+in a different order: this is the abelian property at work.
 
 ## The model in one page
 
@@ -86,6 +89,16 @@ Burning count against the matrix-tree theorem (output of `scripts/make_figures.p
 
 ## Self-organized criticality
 
+<p align="center">
+  <img src="docs/figures/growing_pile.gif" width="60%" alt="Animation of a sandpile growing from grains poured on the centre of an empty grid">
+</p>
+
+**A pile growing from a single site.** Up to 65,536 grains are poured on the centre of an
+empty grid; white means no grain, the three blues one, two and three grains. The grid is large
+enough that the pile never reaches the sink, so this is the pile on $\mathbb{Z}^2$. The same
+local rule produces a pattern with the symmetry of the square and a self-similar structure that
+refines as the pile grows.
+
 Running the chain on a 64×64 box gives avalanche sizes spread over four orders of magnitude,
 close to a power law until the box size cuts it off. This is an illustration only: no exponent
 is fitted, and finite-size effects are visible.
@@ -101,6 +114,7 @@ python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\act
 pip install -e ".[figures,dev]"
 pytest                                # about 5 s
 python scripts/make_figures.py        # about 2 min, writes docs/figures/
+python scripts/make_gifs.py           # about 4 min, writes the two animations
 ```
 
 The report compiles with `pdflatex main.tex` (run twice) in `report/`.
@@ -111,7 +125,7 @@ The report compiles with `pdflatex main.tex` (run twice) in `report/`.
 report/            LaTeX source of the report, compiled PDF
 sandpile/core.py   stabilization, addition operators, burning algorithm, identity
 tests/             numerical checks of the report's results
-scripts/           figure generation
+scripts/           figure and animation generation
 docs/figures/      figures used in this README
 ```
 
