@@ -124,7 +124,7 @@ def avalanche_gif(out: Path, size: int = 128, seed: int = 3, frames: int = 140) 
     return path
 
 
-def growing_pile_gif(out: Path, grains: int = 2**16, size: int = 241, frames: int = 100) -> Path:
+def growing_pile_gif(out: Path, grains: int = 2**17, size: int = 311, frames: int = 100) -> Path:
     eta = np.ones((size, size), dtype=np.int64)  # height 1 = no grain
     centre = (size // 2, size // 2)
     images, poured = [], 0

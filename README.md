@@ -93,7 +93,7 @@ Burning count against the matrix-tree theorem (output of `scripts/make_figures.p
   <img src="docs/figures/growing_pile.gif" width="60%" alt="Animation of a sandpile growing from grains poured on the centre of an empty grid">
 </p>
 
-**A pile growing from a single site.** Up to 65,536 grains are poured on the centre of an
+**A pile growing from a single site.** Up to 131,072 grains are poured on the centre of an
 empty grid; white means no grain, the three blues one, two and three grains. The grid is large
 enough that the pile never reaches the sink, so this is the pile on $\mathbb{Z}^2$. The same
 local rule produces a pattern with the symmetry of the square and a self-similar structure that
@@ -114,7 +114,7 @@ python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\act
 pip install -e ".[figures,dev]"
 pytest                                # about 5 s
 python scripts/make_figures.py        # about 2 min, writes docs/figures/
-python scripts/make_gifs.py           # about 4 min, writes the two animations
+python scripts/make_gifs.py           # about 12 min, writes the two animations
 ```
 
 The report compiles with `pdflatex main.tex` (run twice) in `report/`.
