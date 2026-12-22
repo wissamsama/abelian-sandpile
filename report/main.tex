@@ -1,0 +1,1473 @@
+\documentclass[12pt]{article}
+
+%==========================================
+%===============LE PREAMBULE===============
+
+%~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+%~~~~~~~~~~~LES PACKAGES~~~~~~~~~~~
+\usepackage{float}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage{enumitem}
+\usepackage{amsmath, amssymb, mathrsfs}
+\usepackage[french]{babel}
+\usepackage{amsthm}
+\usepackage{graphicx}
+\usepackage[dvipsnames]{color}
+\usepackage{lmodern}
+\usepackage{geometry}
+\usepackage{chngcntr}
+\usepackage{amsthm}
+\usepackage{setspace}
+\usepackage{xcolor}
+\theoremstyle{definition}
+\newtheorem{definition}{Définition}
+\newtheorem*{definition*}{Définition}
+\usepackage{titling}
+\usepackage{tikz}
+\usepackage{amsmath, amssymb}
+
+%~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+\geometry{margin=2.5cm}
+\setstretch{1.2}
+\usetikzlibrary{arrows.meta, positioning}
+\usetikzlibrary{fit,backgrounds}
+\usetikzlibrary{3d,calc}
+%\newtheorem{definition}{Définition}
+
+\tikzset{
+    transparent cube/.style={
+        line width=0.3pt,
+        fill=gray!40,
+        fill opacity=0.1,
+        draw=black
+    },
+    labelstyle/.style={
+        font=\bfseries\Large,
+        text=red
+    }
+}
+
+\newcommand{\drawcube}[4]{%
+    \def\x{#1}
+    \def\y{#2}
+    \def\z{#3}
+    \def\val{#4}
+    \coordinate (P) at ($(\x,\y) + (\z*0.5, -\z*0.5)$);
+    \draw[transparent cube] (P) -- ++(1,0) -- ++(0,-1) -- ++(-1,0) -- cycle; % avant
+    \draw[transparent cube] (P) -- ++(0,-1) -- ++(0.5,-0.5) -- ++(0,1) -- cycle; % droite
+    \draw[transparent cube] (P) -- ++(1,0) -- ++(0.5,-0.5) -- ++(-1,0) -- cycle; % haut
+    \node[labelstyle] at ($ (P) + (0.5,-0.5) $) {\val};
+}
+%-------------------------------------
+
+%==========================================
+%=================LE CORPS=================
+
+\begin{document}
+
+
+\counterwithout{figure}{section}
+
+%_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-
+%_-_-_-_-_-_COUVERTURE-_-_-_-_-_-_-
+\begin{titlepage}
+\thispagestyle{empty}
+\begin{center}
+    \includegraphics[width=0.4\textwidth]{logo.png} \\[1cm] 
+    \textbf{\Large UNIVERSITÉ DE ROUEN NORMANDIE} \\[0.2cm]
+    \large UFR SCIENCES ET TECHNIQUES \\
+    \large DÉPARTEMENT DE MATHÉMATIQUES \\[0.5cm]
+    
+    \textit{Master 1 Mathématiques Appliquées et Modélisation} \\[1cm]
+    \textbf{Projet TER} \\[1cm]
+    
+    \rule{\textwidth}{0.4pt} \\[0.4cm]
+    {\LARGE \textbf{MODÈLE DE TAS DE SABLE}} \\[0.4cm]
+    \rule{\textwidth}{0.4pt} \\[1.5cm]
+    
+    \textbf{Présenté par :} \\[0.5cm]
+    
+     Wissam ABDELWAHED \\ [1cm]
+    
+    \textbf{Encadré par :} \\[0.5cm]
+    Jean-Baptiste BARDET \\ [1cm]
+   
+    \textbf{Année universitaire 2024-2025}
+\end{center}
+\end{titlepage}
+
+\newpage
+\thispagestyle{empty}
+\null
+
+\newpage
+%_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-
+
+
+%_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-
+%_-_-_-_-_-_-TABLE-_-_-_-_-_-_-_-_-
+
+\tableofcontents
+\thispagestyle{empty}
+
+\newpage
+%_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-
+
+
+%_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-
+%_-_-_-_-_-_INTRODUCTION-_-_-_-_-_-
+
+\section{Introduction}
+
+\noindent La \textbf{criticalité auto-organisée} est un phénomène dans lequel un système évolue spontanément vers un \textit{état critique}, sans ajustement externe de paramètres. Contrairement aux transitions de phase classiques, tels que les transitions de phase entre solide et liquide, ou liquide et gaz, où le point critique ne peut être atteint que par un réglage précis (par exemple, de la température et de la pression), les systèmes auto-organisés s’autorégulent pour maintenir cet état de manière naturelle.
+
+Introduit en 1987--1988 par Bak, Tang et Wiesenfeld~\cite{BTW87,BTW88}, ce concept a été modélisé par un système simple : le \textbf{modèle de tas de sable}. Ce modèle montre qu’un système discret, soumis à des règles locales d’ajout et de redistribution, peut générer à grande échelle des structures complexes. Depuis son apparition, ce modèle a été étudié intensivement, tant dans la littérature de physique que dans celle des mathématiques. 
+
+L’étude mathématique de ce modèle a été approfondie par Deepak Dhar~\cite{Dhar90}, qui a mis en évidence une structure de \textbf{groupe abélien} sous-jacente, permettant une compréhension fine des configurations récurrentes et une caractérisation algorithmique via l’\textit{algorithme de brûlage}. Cet algorithme établit une correspondance biunivoque entre les configurations récurrentes du \textbf{modèle de tas de sable abélien} et les arbres couvrants enracinés. Cette correspondance avec les arbres couvrants a permis à Priezzhev de calculer les probabilités de hauteur en dimension 2 dans la limite de volume infini~\cite{Priezzhev94}.  Ce cadre a ouvert la voie à des connexions profondes entre physique statistique, combinatoire et théorie des graphes.
+
+Ce rapport suit principalement les notes de cours de F.~Redig~\cite{Redig06}, dont sont repris le plan, l'exemple du « bureau fou » et l'essentiel des énoncés ; voir aussi \cite{MRZ01} pour une introduction mathématique au modèle.
+
+ 
+%_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-
+
+
+%_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-
+%_-_-_-_-_-_-MODELE 1D-_-_-_-_-_-_-
+
+\section{Le modèle unidimensionnel}
+
+\subsection{Le "bureau fou"}
+
+\noindent Dans ce bureau fou, N personnes sont assises le long d’une table rectangulaire. La personne 1 est assise à l’extrémité gauche, et la personne N à l’extrémité droite. On peut par exemple les considérer comme des employés chargés de traiter des dossiers. Chacun peut traiter au plus deux dossiers, et au départ, chacun a au moins un dossier devant lui (pour sauver les apparences).
+En réalité, les employés ne traitent jamais les dossiers (c’est l’une des raisons pour lesquelles le bureau est “fou”) : dans les conditions normales, ces dossiers restent simplement posés devant eux. Mais de temps en temps, le chef de service fait irruption. Il ne traite pas les dossiers non plus ; lui, il les distribue.
+Quand il entre, il choisit un employé au hasard et lui donne un dossier supplémentaire. Si le nombre de dossiers résultant est encore inférieur ou égal à 2, l'employé accepte calmement. Sinon, il devient fou, et donne un dossier à chacun de ses voisins : c’est ce qu’on appelle un basculement (toppling). Pour l'employé le plus à gauche, cela signifie qu’il donne un dossier à sa droite et jette le second par la fenêtre. De même, l'employé le plus à droite envoie un dossier à sa gauche, et jette le second dehors. Ce processus continue jusqu’à ce que tous les employés aient à nouveau au plus deux dossiers devant eux. On appelle cela une période d’activité ou une avalanche. Une réflexion sur la présence des fenêtres montre que ce processus s’arrête toujours (ce qui ne serait pas le cas si la table était circulaire). Nous allons désormais nous intéresser uniquement aux configurations stables (sans employés devenus fous).
+
+Une \textbf{configuration stable de dossiers} est une application :
+\[
+\eta : V = \{1, \dots, N\} \to \{1, 2\}
+\]
+
+
+\noindent L’ensemble de toutes les configurations stables est noté \(\Omega\). 
+
+Une \textbf{configuration générale} (c’est-à-dire potentiellement instable) est une application :
+\[
+\eta : V = \{1, \dots, N\} \to \{1, 2, 3, \dots\}
+\]
+L’ensemble de toutes les configurations est noté \(\mathcal{H}\). On note \(S(\eta)\) le \textbf{résultat stable} de \(\eta\), c’est-à-dire la configuration obtenue après que toute l’activité des commissaires fous s’est arrêtée. À ce stade, on peut (et on doit) se demander si l’application \(S : \mathcal{H} \to \Omega\) est bien définie, c’est-à-dire : faut-il stabiliser plusieurs commissaires fous en même temps, ou dans un ordre précis ? Il s’avère que quelle que soit la manière de stabiliser, on obtient toujours la même configuration stable.
+
+\vspace{0.5cm}
+La configuration au temps \(n\) est donnée par :
+\[
+\eta_n = S\left(\eta_0 + \sum_{i=1}^{n} \delta_{X_i} \right)
+\]
+où les \(X_i\) sont des variables i.i.d. uniformément réparties sur \(\{1, \dots, N\}\), représentant les positions où le directeur ajoute un dossier. L’opérateur \(S\) désigne la stabilisation.
+
+\noindent Ce processus définit une chaîne de Markov (voir \figurename~ \(1\)) sur l’espace fini \(\Omega\). À long terme, seules les configurations récurrentes seront observées. La chaîne de Markov n’est cependant pas irréductible : il existe des configurations transitoires. Considérez par exemple N = 3 et la configuration 211. Deux sites de hauteur 1 ne peuvent être adjacents dans une configuration stable, car un site de hauteur 1 ne peut être créé que par le toppling d’un voisin, lequel entraîne automatiquement une hauteur 2 à proximité.
+
+\begin{figure}
+    \centering
+
+\begin{flushright}
+    \begin{minipage}{5.67cm}
+        \textcolor{lightgray}{\(\rightarrow\)} : Transitions de probabilité \(\frac{1}{3}\) 
+    \end{minipage}
+\end{flushright}
+
+
+\begin{tikzpicture}[->, >=stealth, node distance=2.5cm and 2.5cm, every node/.style={font=\small}]
+    % Définitions des styles de flèches
+    \tikzstyle{a1} = [->, thick, draw=lightgray]
+    \tikzstyle{a2} = [->, thick, draw=lightgray]
+    \tikzstyle{a3} = [->, thick, draw=lightgray]
+
+    % Noeuds : les configurations
+    \node (121) at (0,0) {\(121\)};
+    \node (212) [right=of 121] {\(212\)};
+    \node (111) [left=of 121] {\(111\)};
+    \node (112) [below=of 121] {\(112\)};
+    \node (211) [above=of 121] {\(211\)};
+    \node (221) [above=of 212] {\(221\)};
+    \node (122) [below=of 212] {\(122\)};
+    \node (222) [right=of 212] {\(222\)};
+
+
+    % Flèches
+    \draw[a1] (111) -- (211);
+    \draw[a1] (211) -- (121);
+    \draw[a1] (112) -- (212);
+    \draw[a1] (121) -- (221);
+    \draw[a1] (222) to[bend left=8] (221);
+    \draw[a1] (122) to[bend left=8] (222);
+    \draw[a1] (221) to[bend left=8] (212);
+    \draw[a1] (212) to[bend left=8] (122);
+    
+    \draw[a2] (111) -- (121);
+    \draw[a2] (121) -- (212);
+    \draw[a2] (211) -- (221);
+    \draw[a2] (112) -- (122);
+    \draw[a2] (111) -- (121);
+    \draw[a2] (212) to[bend left=8] (222);
+    \draw[a2]  (222) to[bend left=8] (212);  
+    \draw[a2] (221) to[bend left=30] (122);
+    \draw[a2] (122) to[bend right=-30] (221);
+    
+    \draw[a3] (111) -- (112);
+    \draw[a3] (112) -- (121);
+    \draw[a3] (211) -- (212);
+    \draw[a3] (121) -- (122);
+    \draw[a3]  (221) to[bend left=8] (222);
+    \draw[a3]  (222) to[bend left=8] (122);
+    \draw[a3]  (212) to[bend left=8] (221);
+    \draw[a3]  (122) to[bend left=8] (212);
+
+% Encadrement de la classe récurrente
+\begin{scope}[on background layer]
+\node[draw=orange, thick, rounded corners, fit=(221)(212)(222)(122), inner sep=10pt] {};
+\node at (5,-4.2) {\textcolor{orange}{\textbf{Classe récurrente}}};
+\end{scope}
+
+% Encadrement de la classe transitoire
+\begin{scope}[on background layer]
+\node[draw=blue, thick, rounded corners, fit=(111), inner sep=10pt] {};
+\node at (-0.8,-4.2) {\textcolor{blue!70!black}{\textbf{Classes transitoires}}};
+\end{scope}
+\begin{scope}[on background layer]
+\node[draw=blue, thick, rounded corners, fit=(211), inner sep=10pt] {};
+\end{scope}
+\begin{scope}[on background layer]
+\node[draw=blue, thick, rounded corners, fit=(121), inner sep=10pt] {};
+\end{scope}
+\begin{scope}[on background layer]
+\node[draw=blue, thick, rounded corners, fit=(112), inner sep=10pt] {};
+\end{scope}
+
+\label{fig:markov}
+
+\end{tikzpicture}
+
+
+\caption{Graphe de la chaîne de Markov, pour N = 3.}
+
+
+
+\end{figure}
+
+
+
+
+\vspace{0.5cm}
+
+\newpage
+
+\noindent Grâce à ce graphe on peut voir, qu’à long terme, il ne restera que \(N + 1\) configurations, chacune contenant au plus un seul site de hauteur 1. 
+
+\noindent Si l’on restreint la dynamique à cet ensemble unique de configurations récurrentes, que nous notons \(\mathcal{R}\), alors la chaîne de Markov devient irréductible, c’est-à-dire que chaque élément de \(\mathcal{R}\) peut être atteint à partir de n’importe quel autre élément de \(\mathcal{R}\).
+
+
+
+\subsection{Arbres couvrants enracinés}
+
+\noindent Révélons maintenant quelques propriétés intéressantes de l’ensemble  \(\mathcal{R}\). Premièrement |\(\mathcal{R}\)| = N + 1, et ce n’est pas un hasard si \[ N +1= \det(\Delta) \] 
+où la matrice \(\Delta\)  est définie par  \(\Delta_{ii} = 2\),     \(\Delta_{ij} = -1\) pour \(|i-j| =  1\),  \(i, j \in  \{ 1,...,N \}.\) 
+Le matrix tree theorem , souvent utilisé en théorie des graphes, affirme que le déterminant de \(\Delta\) est égal au nombre d’arbres couvrants enracinés sur \{1,...,N\}.
+
+\vspace{0.5cm}
+
+\noindent Dans notre cadre simple, un \textbf{arbre couvrant enraciné} est défini de la manière suivante.\vspace{0.05cm} On introduit l’ensemble \(V^* = V \cup \{\ast\}\), où \(\ast\) est un site artificiel, appelé la racine, que l’on ajoute à \(V\). Par définition, \(\ast\) est voisin de \(1\) et de \(N\) dans \(V^*\).  
+
+\noindent On représente ci-dessous deux façons de connecter \(\ast\) dans \(V^*\) :
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[every node/.style={circle, draw, minimum size=0.7cm}, node distance=1.5cm]
+
+% Première configuration (à gauche)
+\node (star1) at (0,2) {$\ast$};
+\node (1a) at (-2,0) {1};
+\node (2a) at (-1,0) {2};
+\node (3a) at (0,0)  {3};
+\node (4a) at (1,0)  {...};
+\node (5a) at (2,0)  {N};
+
+\draw (star1) -- (1a);
+\draw (star1) -- (5a);
+\draw (1a) -- (2a);
+\draw (2a) -- (3a);
+\draw (3a) -- (4a);
+\draw (4a) -- (5a);
+
+% Deuxième configuration (à droite, en ligne)
+\node (star2left) at (5,1) {$\ast$};
+\node (1b) at (6,1) {1};
+\node (2b) at (7,1) {2};
+\node (3b) at (8,1) {3};
+\node (4b) at (9,1) {...};
+\node (5b) at (10,1) {N};
+\node (star2right) at (11,1) {$\ast$};
+
+\draw (star2left) -- (1b);
+\draw (1b) -- (2b);
+\draw (2b) -- (3b);
+\draw (3b) -- (4b);
+\draw (4b) -- (5b);
+\draw (5b) -- (star2right);
+
+
+\end{tikzpicture}
+\end{figure}
+
+
+\noindent Formellement, on définit donc un graphe \((V^*, E^*)\), où les arêtes relient les sites voisins. Un sous-graphe couvrant est un graphe \((V^*, E')\) tel que \(E' \subseteq E^*\). Un arbre couvrant enraciné est alors un sous-graphe couvrant connexe, qui ne contient aucun cycle. 
+
+\noindent On représente ci-dessous diffférents sous-graphes de \((V^*, E^*)\), pour N = 5 :
+\vspace{0.5cm}
+
+\begin{tikzpicture}[sommet/.style={circle, draw, minimum size=0.7cm}]
+\node[sommet] (star) at (3,-2) {$\ast$};
+\node[sommet] (1) at (1,0) {1};
+\node[sommet] (2) at (2,0) {2};
+\node[sommet] (3) at (3,0) {3};
+\node[sommet] (4) at (4,0) {4};
+\node[sommet] (5) at (5,0) {5};
+
+% Connexions entre voisins
+\draw (1) -- (2);
+\draw (2) -- (3);
+\draw (3) -- (4);
+\draw (4) -- (5);
+\draw (star) -- (1);
+\draw (star) -- (5);
+
+
+\node[align=left] at (8.6,0) {\textbf{Graphe}  \((V^*, E^*)\).};
+
+
+\end{tikzpicture}
+
+\vspace{0.5cm}
+
+\begin{tikzpicture}[sommet/.style={circle, draw, minimum size=0.7cm}]
+\node[sommet] (star) at (3,-2) {$\ast$};
+\node[sommet] (1) at (1,0) {1};
+\node[sommet] (2) at (2,0) {2};
+\node[sommet] (3) at (3,0) {3};
+\node[sommet] (5) at (5,0) {5};
+
+% Connexions entre voisins
+\draw (1) -- (2);
+\draw (3) -- (5);
+\draw (star) -- (5);
+
+
+\node[align=left] at (9.4,0) {\textbf{Sous-graphe} de \((V^*, E^*)\).};
+
+
+\end{tikzpicture}
+\vspace{0.5cm}
+
+\begin{tikzpicture}[sommet/.style={circle, draw, minimum size=0.7cm}]
+\node[sommet] (star) at (3,-2) {$\ast$};
+\node[sommet] (1) at (1,0) {1};
+\node[sommet] (2) at (2,0) {2};
+\node[sommet] (3) at (3,0) {3};
+\node[sommet] (4) at (4,0) {4};
+\node[sommet] (5) at (5,0) {5};
+
+% Connexions entre voisins
+\draw (1) -- (2);
+\draw (3) -- (4);
+\draw (4) -- (5);
+\draw (star) -- (1);
+
+\node[align=left] at (10.39,0) {\textbf{Sous-graphe couvrant} de \((V^*, E^*)\).};
+
+\end{tikzpicture}
+
+\vspace{0.5cm}
+
+\begin{tikzpicture}[->, >=stealth,sommet/.style={circle, draw, minimum size=0.7cm}]
+\node[sommet] (star) at (3,-2) {$\ast$};
+\node[sommet] (1) at (1,0) {1};
+\node[sommet] (2) at (2,0) {2};
+\node[sommet] (3) at (3,0) {3};
+\node[sommet] (4) at (4,0) {4};
+\node[sommet] (5) at (5,0) {5};
+
+% Connexions entre voisins
+\draw (1) -- (2);
+\draw (2) -- (3);
+\draw (3) -- (4);
+\draw (4) -- (5);
+\draw (star) -- (1);
+
+\node[align=left] at (10.65,0) {\textbf{Arbre couvrant enraciné} de \((V^*, E^*)\).};
+
+\end{tikzpicture}
+
+
+
+\vspace{0.5cm}
+
+\noindent Le nombre d’arbres couvrants enracinés d'un graphe étant égal au déterminant de \(\Delta\), on peut alors s'attendre à ce qu’il existe une bijection naturelle entre l’ensemble \(\mathcal{R}\) des configurations récurrentes, et l’ensemble des arbres couvrants enracinés.\\
+
+\noindent Cette bijection peut être définie à l’aide de \textbf{« l’algorithme de brûlage »} introduit par Dhar~\cite{Dhar90,MajumdarDhar92}.  
+L’algorithme de brûlage prend en entrée l’ensemble \( V = \{1, \dots, N\} \) et une configuration \( \eta \in \Omega \), et retourne en sortie un sous-ensemble \( V' \subseteq V \).
+\vspace{0.15cm}                                                                                                              
+
+\noindent Il fonctionne de la manière suivante :
+\begin{enumerate}[label=\textit{(\roman*)}]
+    \item \textbf{Initialisation.} On pose \( V_0 = V \). On enlève (ou « brûle »), ensuite, tous les sites \( x \in V_0 \) tels que la hauteur \( \eta(x) \) soit strictement supérieure au nombre de voisins de \( x \) dans \( V_0 \), i.e on enlève tous les sites \( x \in V_0 \) tels que $\eta(x) > \deg(x)$.
+    \item \textbf{Itération.} Après cette première étape de brûlage, il reste l’ensemble \( V_1 \), et on répète alors le même procédé avec \( V_0 \) remplacé par \( V_1 \), etc., jusqu’à ce qu’il ne reste plus aucun site à brûler.
+    \item \textbf{Arrêt.} La sortie de l’algorithme, notée \( B(\eta, V) \), est l’ensemble des sites restants lorsque l’algorithme s’arrête.
+\end{enumerate}
+ 
+
+
+\paragraph{Exemple concret :} pour N = 7 et \( \eta \) = 2212212. \\
+
+\begin{enumerate}[label=\textit{(\roman*)}]
+    \item \textbf{Initialisation.} On pose \( V_0 = V = \{1,2,3,4,5,6,7\} \).\\
+    \(
+    \eta(1) = 2 > 1 = \deg(1) \) donc on brûle le site 1. \\
+    \(
+    \eta(2) = 2 \not> 2 = \deg(2) \) donc on ne brûle pas le site 2. \\
+    \(
+    \eta(3) = 1 \not> 2 = \deg(3) \) donc on ne brûle pas le site 3. \\
+    \(
+    \eta(4) = 2 \not> 2 = \deg(4) \) donc on ne brûle pas le site 4. \\
+    \(
+    \eta(5) = 2 \not> 2 = \deg(5) \) donc on ne brûle pas le site 5. \\
+    \(
+    \eta(6) = 1 \not> 2 = \deg(6) \) donc on ne brûle pas le site 6. \\
+    \(
+    \eta(7) = 2 > 1 = \deg(7) \) donc on brûle le site 7. \\
+    
+    \item \textbf{Itération.} On pose alors \( V_1 = V_0\setminus\{1,7\} = \{2,3,4,5,6\} \) et on réitère l'opération.\\
+    Remarquons que, par stabilité de la configuration, les sites susceptibles de brûler sont nécessairement situés en bordure.
+    On examine alors les sites situés aux extrémités :\\
+    \(\eta(2) = 2 > 1 = \deg(2) \) donc on brûle le site 2. \\
+    \(\eta(6) = 1 \not> 1 = \deg(6) \) donc on ne brûle pas le site 6.\\ Comme le site 6 n'a pas brûlé, le feu ne se propagera pas par la droite. \\
+
+On pose alors \( V_2 = V_1\setminus\{2\} = \{3,4,5,6\} \) et on réitère l'opération.\\
+Le feu ne pouvant se propager que par la gauche on examine le site 3 :\\
+    \(\eta(3) = 1 \not> 1 = \deg(2) \) donc on ne brûle pas le site 3. \\*De même que pour le site 6, le feu ne se propagera pas par la gauche donc il ne reste plus aucun site à brûler.
+    \item \textbf{Arrêt.} On obtient finalement, \( B(\eta, V) = \{3,4,5,6\} \). Les sites 3,4,5 et 6 sont donc les sites qui n'ont pas brûlé.
+\end{enumerate}
+
+\vspace{0.5cm}
+
+On remarque que dans notre exemple, \( B(\eta, V) = \emptyset \) si et seulement si \( \eta \in R \).  
+Comme l’algorithme de brûlage appliqué à une configuration récurrente brûle tous les sites, on peut imaginer que le parcours du feu dans chaque site définit la généalogie d’un arbre. Et puisque tous les sites sont brûlés, cet arbre est couvrant.
+
+Rendons maintenant cette correspondance plus précise. On part d’une configuration dans \( R \). On attribue à chaque site de \( V^* \) un \textit{temps de brûlage}.  
+Par définition, le temps de brûlage de \( * \) est égal à zéro.  
+On assigne le temps \(1\) aux sites frontières qui peuvent être brûlés dès la première étape, le temps \(2\) à ceux qui peuvent l’être après ceux-ci, etc. 
+
+L’idée est que chaque site avec un temps de brûlage \(k+1\) « reçoit le feu » (a pour ancêtre) un site avec un temps de brûlage \(k\).  
+Cependant, il peut y avoir une ambiguïté si un site \(x\) avec un temps de brûlage \(k+1\) possède deux voisins ayant un temps \(k\).  
+Dans ce cas, on choisit l’un des deux voisins comme ancêtre, selon une \textit{règle de préférence} définie par la hauteur \( \eta(x) \) :
+\begin{itemize}
+  \item Si \( \eta(x) = 1 \), on choisit le voisin gauche,
+  \item Sinon, on choisit le voisin droit.
+\end{itemize}
+
+
+
+\vspace{0.15cm}
+
+\paragraph{Exemple concret :} pour N = 5 et \( \eta \) = 22122 :\\
+On applique l'algorithme de brûlage.
+\begin{enumerate}[label=\textit{(\roman*)}]
+    \item \textbf{Initialisation.} On pose \( V_0 = V = \{1,2,3,4,5\} \).\\
+    On examine les sites situés aux extrémités :\\
+    \(
+    \eta(1) = 2 > 1 = \deg(1) \) donc on brûle le site 1. \\
+    \(
+    \eta(5) = 2 > 1 = \deg(5) \) donc on brûle le site 5. \\
+
+    \begin{center}
+        
+\begin{tikzpicture}[->, >=stealth,sommet/.style={circle, draw, minimum size=0.7cm}]
+
+
+\node[sommet] (d0) at (10,-4) {$\ast$};
+\node[sommet] (d1) at (11.5,-3.5) {1};
+\node[sommet] (d5) at (11.5,-4.5) {5};
+
+\draw (d0) -- (d1);
+\draw (d0) -- (d5);
+
+\end{tikzpicture}
+
+    \end{center}
+
+
+    
+    \item \textbf{Itération.} On pose alors \( V_1 = V_0\setminus\{1,5\} = \{2,3,4\} \) et on réitère l'opération.\\
+    On examine les sites situés aux extrémités :\\
+    \(\eta(2) = 2 > 1 = \deg(2) \) donc on brûle le site 2. \\
+    \(\eta(4) = 2 > 1 = \deg(4) \) donc on brûle le site 4.\\
+
+    \begin{center}
+    \begin{tikzpicture}[->, >=stealth,sommet/.style={circle, draw, minimum size=0.7cm}]
+
+\node[sommet] (d0) at (10,-4) {$\ast$};
+\node[sommet] (d1) at (11.5,-3.5) {1};
+\node[sommet] (d5) at (11.5,-4.5) {5};
+\node[sommet] (d2) at (13,-3.5) {2};
+\node[sommet] (d4) at (13,-4.5) {4};
+
+\draw (d0) -- (d1);
+\draw (d0) -- (d5);
+\draw (d1) -- (d2);
+\draw (d5) -- (d4);
+
+\end{tikzpicture}
+    \end{center}
+
+On pose alors \( V_2 = V_1\setminus\{2,4\} = \{3\} \) et on réitère l'opération.\\
+    \(\eta(3) = 1 > 0 = \deg(3) \) donc on brûle le site 3. \\
+    On utilise \textit{la règle de préférence} : \\
+    \(\eta(3) = 1\) donc on décide que le feu lui est parvenu par son voisin de gauche.\\
+
+    \begin{center}
+
+\begin{tikzpicture}[->, >=stealth,sommet/.style={circle, draw, minimum size=0.7cm}]
+    
+
+
+\node[sommet] (d0) at (10,-4) {$\ast$};
+\node[sommet] (d1) at (11.5,-3.5) {1};
+\node[sommet] (d5) at (11.5,-4.5) {5};
+\node[sommet] (d2) at (13,-3.5) {2};
+\node[sommet] (d4) at (13,-4.5) {4};
+\node[sommet] (d3) at (14.5,-3.5) {3};
+
+
+\draw (d0) -- (d1);
+\draw (d0) -- (d5);
+\draw (d2) -- (d3);
+\draw (d1) -- (d2);
+\draw (d5) -- (d4);
+
+\end{tikzpicture}
+    \end{center}
+
+    \item \textbf{Arrêt.} On obtient finalement, \( B(\eta, V) = \emptyset \). Tous les sites ont brûlés.
+\end{enumerate}
+
+\noindent De cette manière, on arrive à attribuer à toutes les configurations récurrentes un arbre couvrant enraciné. En suivant la règle de préférence, on obtient une bijection entre ces deux ensembles.  
+
+Le choix de la règle de préférence reste cependant assez arbitraire (on peut même la faire dépendre du site), ce qui rend la bijection entre arbres couvrants enracinés et configurations récurrentes peu élégante.  
+Il serait intéressant de découvrir une bijection naturelle qui ne dépende pas d’un tel choix arbitraire de préférence.
+
+
+
+\subsection{Structure de groupe}
+
+\noindent En dehors de sa relation avec les arbres couvrants, l'ensemble $R$ possède d'autres propriétés fascinantes. Considérons $N = 2$ pour simplifier (cas extrêmement simple).
+
+On définit une opération $\oplus$ sur $R$ par :
+\[
+\eta \oplus \zeta = S(\eta + \zeta)
+\] 
+
+\noindent où $+$ désigne l’addition site par site, et $S$ la stabilisation. Cela donne lieu à la table suivante :
+\[
+\begin{array}{c|ccc}
+\oplus & 21 & 12 & 22 \\
+\hline
+21 & 12 & 22 & 21 \\
+12 & 22 & 21 & 12 \\
+22 & 21 & 12 & 22
+\end{array}
+\]
+
+\noindent On reconnaît ici la table de Cayley d’un groupe abélien, c’est-à-dire que $(R, \oplus)$ est un groupe abélien dont l’élément neutre est $22$. On remarque que l'on peut aussi définir $\oplus$ sur tout $\Omega$, mais $(\Omega, \oplus)$ n’est pas un groupe.
+
+\paragraph{Preuve :} Montrons que $(R, \oplus)$ est un groupe abélien.\\
+On se place dans \( R = \{21,12,22\}\)
+
+\begin{enumerate}[label=\textit{(\roman*)}]
+    \item \textit{Loi de composition :} $\oplus$ est une loi de composition interne, associative et commutative. (Voir table de Cayley).
+    \item \textit{Élément neutre :} On cherche \(e \in R\) tel que \(\forall\,\eta \in R\), \(\eta\,\oplus e= e \oplus \eta=\eta\). $\oplus$ étant commutative, montrer un sens suffit. Posons e = 22, on a : \\
+    \(22\, \oplus e = 22\) |
+    \(21\, \oplus e = 21\) |
+    \(12\, \oplus e = 12\) \\
+    Donc $22$ est élément neutre de $R$.
+    \item \textit{Inverses :} On a les trois relations suivantes : \\
+    \(22\, \oplus 22 = e\) |
+    \(21\, \oplus 12 = e\) |
+    \(12\, \oplus 21 = e\) \\
+    Donc \(\forall\,\eta \in R\), \( \exists\, \eta^{-1} \in R\) tel quel \(\eta\,\oplus \eta^{-1} = e \).
+\end{enumerate}
+\vspace{-0.5cm}
+\noindent \\Donc $(R,\oplus)$ est bien un groupe abélien.
+\hfill\(\Box\)
+\vspace{0.25cm}
+
+\noindent On introduit un autre groupe (isomorphe au précédent).
+
+Définissons les \textbf{opérateurs d’addition} $a_i : \Omega \to \Omega$ par :
+\[
+a_i(\eta) = S(\eta + \delta_i)
+\]
+où \( \delta_i \) est la configuration qui vaut 1 en \( i \) et 0 ailleurs.
+ Autrement dit, $a_i(\eta)$ est la configuration stable obtenue après une addition de 1 grain sur le site $i$.
+
+\vspace{0.25cm}
+
+
+
+\noindent On peut visualiser l’action des opérateurs $a_i$ sur les configurations stables à l’aide du graphe suivant.
+
+\begin{figure}[h]
+\centering
+\begin{flushright}
+    \begin{minipage}{5cm}
+        \textcolor{black}{\(\rightarrow\)} : on applique $a_1$  \\
+        \textcolor{red}{\(\rightarrow\)} : on applique $a_2$ \\
+        \textcolor{teal}{\(\rightarrow\)} : on applique $a_3$
+    \end{minipage}
+\end{flushright}
+
+\begin{tikzpicture}[->, >=stealth, node distance=2.5cm and 2.5cm, every node/.style={font=\small}]
+    % Définitions des styles de flèches
+    \tikzstyle{a1} = [->, thick, draw=black]
+    \tikzstyle{a2} = [->, thick, draw=red]
+    \tikzstyle{a3} = [->, thick, draw=teal]
+
+    % Noeuds : les configurations
+    \node (121) at (0,0) {\(121\)};
+    \node (212) [right=of 121] {\(212\)};
+    \node (111) [left=of 121] {\(111\)};
+    \node (112) [below=of 121] {\(112\)};
+    \node (211) [above=of 121] {\(211\)};
+    \node (221) [above=of 212] {\(221\)};
+    \node (122) [below=of 212] {\(122\)};
+    \node (222) [right=of 212] {\(222\)};
+
+
+    % Flèches
+    \draw[a1] (111) -- (211);
+    \draw[a1] (211) -- (121);
+    \draw[a1] (112) -- (212);
+    \draw[a1] (121) -- (221);
+    \draw[a1] (222) to[bend left=8] (221);
+    \draw[a1] (122) to[bend left=8] (222);
+    \draw[a1] (221) to[bend left=8] (212);
+    \draw[a1] (212) to[bend left=8] (122);
+    
+    \draw[a2] (111) -- (121);
+    \draw[a2] (121) -- (212);
+    \draw[a2] (211) -- (221);
+    \draw[a2] (112) -- (122);
+    \draw[a2] (111) -- (121);
+    \draw[a2] (212) to[bend left=8] (222);
+    \draw[a2]  (222) to[bend left=8] (212);  
+    \draw[a2] (221) to[bend left=30] (122);
+    \draw[a2] (122) to[bend right=-30] (221);
+    
+    \draw[a3] (111) -- (112);
+    \draw[a3] (112) -- (121);
+    \draw[a3] (211) -- (212);
+    \draw[a3] (121) -- (122);
+    \draw[a3]  (221) to[bend left=8] (222);
+    \draw[a3]  (222) to[bend left=8] (122);
+    \draw[a3]  (212) to[bend left=8] (221);
+    \draw[a3]  (122) to[bend left=8] (212);
+
+
+\end{tikzpicture}
+\caption{Transitions entre configurations stables par ajout de grains (cas N = 3)}
+\end{figure}
+
+\noindent On a la propriété d'abéliannité suivante : $\forall$ $i,j \in \{1, \dots, N\}$,
+\[
+a_i a_j = a_j a_i \tag{2.1}
+\]
+
+
+\noindent Par définition de la récurrence, si une configuration $\eta$ est récurrente, alors il existe des entiers $n_i > 0$ tels que :
+\[
+\prod_{i=1}^{N} a_i^{n_i} (\eta) = \eta \tag{2.2}
+\]
+Le produit, au sens de la composition, est bien défini grâce à la commutativité. Le fait que les $n_i$ soient strictement positifs vient du fait que l'on est dans la classe récurrente. Soit $e = \prod_{i=1}^{N} a_i^{n_i}$, et définissons :
+\[
+A = \{\zeta \in R : e\zeta = \zeta\}
+\]
+
+\noindent Par définition, $A$ est non vide (car $\eta \in A$). Si $g = \prod_{i=1}^{N} a_i^{m_i}$ pour certains $m_i \geq 0$, alors :
+\[
+\zeta \in A \Rightarrow g\zeta \in A
+\]
+En effet, par abéliannité, pour $\zeta \in A$ :
+\[
+e(g\zeta) = g(e(\zeta)) = g(\zeta)
+\]
+Donc $A$ est un trapping set (ou ensemble d'état fermé) pour la chaîne de Markov, c’est-à-dire un sous-ensemble des configurations tel que, une fois la chaîne entrée dans $A$, elle n’en sort plus.
+
+Comme la chaîne de Markov a une seule classe récurrente contenant la configuration maximale, on en déduit que $A \supset R$. Mais $A \subset R$ par définition, donc $A = R$. Ainsi, $e$ agit comme un élément neutre sur $R$.
+
+\paragraph{Exemple concret :} pour N = 3 et \( \eta_0 \) = 222. \\
+On pose $n_1 = 2$, $n_2 = 1$, $n_3 = 4$. 
+Soit e l'application définie pour tout $\eta \in R$ par :\\
+\[
+e(\eta) = \prod_{i=1}^{N} a_i^{n_i} (\eta) = (a_1^{2} \circ a_2^{1}\circ a_3^{4})(\eta)
+\]
+
+\noindent Calculons e($\eta_0$). 
+\[
+e(222) = S(436)
+\]
+\[
+\begin{aligned}
+    436 &\xrightarrow{site\, 1} 246 
+            &\xrightarrow{site\, 2} 327 
+            &\xrightarrow{site\, 1} 137 
+            &\xrightarrow{site\, 2} 218 
+            &\xrightarrow{site\, 3} 242 
+            &\xrightarrow{site\, 2} 323 
+            &\xrightarrow{site\, 1} 133 
+            &\xrightarrow{site\, 2} 214 
+            &\xrightarrow{site\, 3} 222 
+\end{aligned}
+\]
+
+\noindent On remarque que $\eta_0$ est un point fixe de e, donc $\eta_0 \in A$. Or, A est un trapping set donc il contient toutes les configurations accessibles depuis $\eta_0$. Mais, $\eta_0$ étant récurrente, A contient en réalité toutes les configurations récurrentes. Ce qui nous donne l'inclusion $R \subset A$  mais, par définition, $A \subset R$ donc on a l'égalité $A = R$. Ainsi, $e$ agit comme un élément neutre sur $R$.
+
+\vspace{0.25cm}
+
+\noindent  Puisque $n_i > 0$, on peut définir :
+\[
+a_i^{-1} = a_i^{n_i - 1} \prod_{\substack{j=1 \\ j \ne i}}^{N} a_j^{n_j} \tag{2.3}
+\]
+et on a :
+\[
+a_i^{-1} a_i = a_i a_i^{-1} = e \tag{2.4}
+\]
+
+\paragraph{Preuve :} Montrons que $a_i^{-1} a_i = a_i a_i^{-1} = e$.
+\[
+\begin{aligned}
+a_i^{-1} \circ a_i 
+&= a_i^{n_i - 1}  \left( \prod_{\substack{j = 1 \\ j \ne i}}^N a_j^{n_j} \right) \circ a_i \\
+&= a_i^{n_i} \circ \prod_{\substack{j = 1 \\ j \ne i}}^N a_j^{n_j} \\
+&= \prod_{j = 1}^N a_j^{n_j} = e
+\end{aligned}
+\]
+
+\noindent On a de la même manière \( a_i \circ a_i^{-1} = e \).
+\hfill\(\Box\)
+
+
+\paragraph{Exemple concret :} On reprend l'exemple précédant pour N = 3 et \( \eta_0\) = 222. On avait posé $n_1 = 2$, $n_2 = 1$, $n_3 = 4$. \\
+\[
+a_1^{-1} = a_1^{2-1} \circ a_2^{1} \circ a_3^{4} = a_1^{1} \circ a_2^{1} \circ a_3^{4}\,,\, \text{d'après} \,(2.3)
+\]
+
+\noindent Étant donné la soustraction de grain impossible, $a_1^{-1}$ est un chemin sur le graphe, de la page 9, nous permettant de faire le sens retour. On représente alors, sur la figure suivante, $a_1$ appiqué à $\eta = 122$ ainsi que $a_1^{-1}$.
+
+\begin{figure}[h]
+\centering
+\begin{flushright}
+    \begin{minipage}{5cm}
+        \textcolor{blue}{\(\rightarrow\)} : on applique $a_1$  \\
+        \textcolor{orange}{\(\rightarrow\)} : on applique $a_1^{-1}$ \\
+    \end{minipage}
+\end{flushright}
+
+\begin{tikzpicture}[->, >=stealth, node distance=2.5cm and 2.5cm, every node/.style={font=\small}]
+    % Définitions des styles de flèches
+    \tikzstyle{a1} = [->, thick, draw=lightgray]
+    \tikzstyle{a2} = [->, thick, draw=lightgray]
+    \tikzstyle{a3} = [->, thick, draw=lightgray]
+    \tikzstyle{a5} = [->, thick, draw=orange]
+    \tikzstyle{a4} = [->, thick, draw=blue]
+
+    % Noeuds : les configurations
+    \node (121) at (0,0) {\(121\)};
+    \node (212) [right=of 121] {\(212\)};
+    \node (111) [left=of 121] {\(111\)};
+    \node (112) [below=of 121] {\(112\)};
+    \node (211) [above=of 121] {\(211\)};
+    \node (221) [above=of 212] {\(221\)};
+    \node (122) [below=of 212] {\(122\)};
+    \node (222) [right=of 212] {\(222\)};
+
+
+    % Flèches
+    \draw[a1] (111) -- (211);
+    \draw[a1] (211) -- (121);
+    \draw[a1] (112) -- (212);
+    \draw[a1] (121) -- (221);
+    \draw[a5] (222) to[bend left=8] node[midway, yshift=-12pt,text=magenta] { \textcircled{\tiny1}} (221);
+    \draw[a4] (122) to[bend left=8] (222);
+    \draw[a1] (221) to[bend left=8] (212);
+    \draw[a1] (212) to[bend left=8] (122);
+    
+    \draw[a2] (111) -- (121);
+    \draw[a2] (121) -- (212);
+    \draw[a2] (211) -- (221);
+    \draw[a2] (112) -- (122);
+    \draw[a2] (111) -- (121);
+    \draw[a2] (212) to[bend left=8] (222);
+    \draw[a2]  (222) to[bend left=8] (212);  
+    \draw[a5] (221) to[bend left=30] node[midway,xshift=7pt,text=magenta] { \textcircled{\tiny2}} (122);
+    \draw[a2] (122) to[bend right=-30] (221);
+    
+    \draw[a3] (111) -- (112);
+    \draw[a3] (112) -- (121);
+    \draw[a3] (211) -- (212);
+    \draw[a3] (121) -- (122);
+    \draw[a5]  (221) to[bend left=8] node[midway,xshift=6.5pt,yshift=3pt,text=magenta] { \textcircled{\tiny5}} (222);
+    \draw[a5]  (222) to[bend left=8] node[midway,xshift=6.5pt,yshift=-5pt,text=magenta] { \textcircled{\tiny6}}  (122) ;
+    \draw[a5]  (212) to[bend left=8] node[midway,xshift=-7pt,text=magenta] { \textcircled{\tiny4}}(221);
+    \draw[a5]  (122) to[bend left=8] node[midway,xshift=-7pt,text=magenta] { \textcircled{\tiny3}}(212);
+
+
+\end{tikzpicture}
+\caption{Représentation du passage de 122 à 222 par $a_1$, et retour via $a_1^{-1}$ }
+\end{figure}
+
+\newpage
+
+\noindent On définit alors :
+\[
+G := \left\{ \prod_{i=1}^{N} a_i^{k_i},\; k_i \in \mathbb{N} \right\} \tag{2.5}
+\]
+
+\paragraph{Preuve :} Montrons que $G$ est un groupe abélien agissant sur $R$.\\
+\vspace{-0.75cm}
+\paragraph{Étape 1 – \( G \) est un groupe abélien.}
+\begin{enumerate}[label=\textit{(\roman*)}]
+  \item \textit{Loi de composition :} $\circ$ est une loi de composition interne associative sur G.
+  \item \textit{Élément neutre :} L'application \( e \) définie comme l’action de \( \prod_i a_i^{n_i} \) avec \( n_i > 0 \) telle que \( e(\eta) = \eta \) pour tout \( \eta \in R \), agit comme un neutre.
+  \item \textit{Inverses :} Soit g $\in$ G, $\exists$ $k_1, k_2, \dots, k_N \in \mathbb{N}$ tels que g = $\prod_{i=1}^{N} a_i^{k_i}$. On cherche un élément $g^{-1} \in G$ qui vérifie $g\circ g^{-1}=g^{-1}\circ g=e$.\\
+Posons $g^{-1} = \prod_{i=1}^{N} (a_i^{-1})^{k_i}$. On a que $g^{-1} \in G$ car les $a_i^{-1} \in G$, en tant que compositions de $a_i$ qui sont des éléments de $G$. \\ De plus, \[\begin{aligned}
+    g\circ g^{-1} &=\prod_{i=1}^{N} a_i^{k_i} \circ \prod_{i=1}^{N} (a_i^{-1})^{k_i}\\
+    &= \prod_{i=1}^{N}a_i^{k_i} \circ (a_i^{-1})^{k_i}\\
+    &= \prod_{i=1}^{N}(a_i \circ a_i^{-1})^{k_i} \,, \, \text{d'après la propriété d'abéliannité (2.1)}\\
+        &= \prod_{i=1}^{N}e^{k_i}\\
+        &=e \\
+\end{aligned} 
+\]
+        De la même manière, on a  $g^{-1}\circ g = e$ donc $g^{-1}$ est bien inverse de $g$.
+  \item \textit{Commutativité :} Les opérateurs \( a_i \) commutent deux à deux ce qui garantit que \( G \) est abélien.
+\end{enumerate}
+
+\paragraph{Étape 2 – \( G \) agit sur \( R. \)} 
+
+Soit \( G \) un groupe, et \( X \) un ensemble (\( X \neq \emptyset \)).  
+\\On dit que \( G \) opère (à gauche) sur \( X \) si :
+
+\medskip
+
+\noindent Il existe une application $
+\gamma :
+\begin{cases}
+G \times X \to X \\
+(g, x) \mapsto \gamma(g,x) = g \cdot x
+\end{cases}
+$
+vérifiant :
+
+\medskip
+
+\begin{enumerate}[label=\textit{(\roman*)}]
+\item $
+\forall \, (g_1, g_2) \in G\,,\forall x \in X,\quad
+g_1 \cdot (g_2 \cdot x) = (g_1 g_2) \cdot x 
+$
+\item $\forall \,x \in X,\quad
+e \cdot x = x $, $\quad$ où \( e \) est l'élément neutre de \( G \).
+\end{enumerate}
+
+
+
+
+\medskip
+
+\noindent Dans notre cadre, on fait agir le groupe \( G \) sur l’ensemble \( R \) des configurations récurrentes.
+
+\noindent On considère l'action suivante :
+\medskip
+$
+\gamma :
+\begin{cases}
+G \times R \to R\\
+(g, \eta) \mapsto \gamma(g,\eta) = g \cdot \eta = g(\eta)
+\end{cases}
+$
+\medskip
+
+
+\noindent  \underline{Vérification de \textit{(i) }} Soit \( g_1, g_2 \in G \), et \( \eta \in R \).  
+Grâce à la propriété de commutativité :
+\[
+g_1 \cdot (g_2 \cdot \eta) = g_1(g_2(\eta)) = (g_1\circ g_2)(\eta)= (g_1 g_2) \cdot \eta
+\]
+
+\noindent \underline{Vérification de \textit{(ii) }}  L'application neutre \( e \in G \) vérifie : \( e \cdot \eta =e(\eta)= \eta \), par définition.
+
+\medskip
+\vspace{1.5cm}
+\noindent \textbf{Donc $G$ est un groupe abélien agissant sur $R$. }
+\hfill\(\Box\)
+
+\noindent
+Les produits utilisés pour définir  \( G \) dans (2.5) ne sont pas forcément distincts.\\
+En fait, il est facile de voir que le groupe est fini, et nous allons montrer que, encore une fois, 
+\[
+|G| = N + 1 \tag{2.6}
+\]
+Pour cela, il suffit de montrer que le groupe agit \textbf{transitivement} et \textbf{librement} sur \( R \), i.e.,\\
+\begin{enumerate}[label=\textit{(\roman*)}]
+\item \(\forall \, \eta \in R \), l’orbite \( \mathcal{O}_\eta = \{ g \eta : g \in G \} = R \),\\
+\item si \( g \eta = g' \eta \) pour deux éléments \( g, g' \in G \),
+alors \( g = g' \), i.e., \(\forall \, \zeta \in R \), \( g \zeta = g' \zeta \). \\
+\end{enumerate}
+
+\paragraph{Preuve :} Montrons que $G$ agit transitivement et librement sur \( R \).
+
+\begin{enumerate}[label=\textit{(\roman*)}]
+\item Soit \( \eta \in R \) et \( g \in G \),
+alors \( g \eta \) peut être atteint depuis \( \eta \) dans la chaîne de Markov, donc \( g \eta \in R \). Or $O_\eta$ est un ensemble piégé pour la chaîne de Markov (on ne peut pas en sortir), donc nécessairement \( \mathcal{O}_\eta \supset R \). On a également, par définition, \( \mathcal{O}_\eta \subset R \) d'où l'égalité $\mathcal{O}_\eta=R$.
+L’action de $G$ sur $R$ est donc \textbf{transitive}.
+\item Supposons que $g \eta = g’ \eta$ pour une configuration récurrente $\eta \in R$, avec $g, g’ \in G$. Considérons alors l’ensemble
+A = $\left\{ \zeta \in R \mid g \zeta = g’ \zeta \right\}$.
+Comme $g \eta = g’ \eta$, on a $\eta \in A$, et comme $A$ est stable par l’action de $G$, c’est un trapping set. Mais comme $R$ est la seule classe récurrente, on en déduit que $A = R$. Autrement dit, pour toute configuration récurrente $\zeta \in R$, on a $g \zeta = g’ \zeta$, i.e., $g = g’$. Ainsi, l’action est \textbf{libre}.
+\end{enumerate}
+
+\hfill\(\Box\)
+
+
+
+
+
+\noindent Par conséquent, \(\forall \, \eta \in R \), l’application 
+$\Psi_\eta$: $
+\begin{cases}
+G \to R,\\ g \mapsto g\eta
+\end{cases}$
+est une bijection entre $G$ et $R$. 
+
+\paragraph{Preuve :}$\Psi_\eta$ est bijective.\\
+\begin{enumerate}[label=\textit{(\roman*)}]
+\item \textit{Injectivité :} Supposons que \( \Psi_\eta(g) = \Psi_\eta(g') \), c’est-à-dire \( g \cdot \eta = g' \cdot \eta \). Par liberté de l’action, cela implique que \( g = g' \). Ainsi, \( \Psi_\eta \) est injective.
+\item \textit{Surjectivité :} Par transitivité de l'action de \( G \) sur \( R \), pour tout \( \zeta \in R \), il existe \( g \in G \) tel que \( g \cdot \eta = \zeta \). Ainsi, \( \Psi_\eta \) est surjective.
+\end{enumerate}\hfill\(\Box\)
+
+
+Ainsi :
+\[
+|G| = |R|
+\]
+
+\noindent \noindent Or :\[|R| = N + 1\]
+
+\noindent On conclut finalement :
+\[
+|G| = N + 1
+\]
+
+Le modèle, initialement défini par une dynamique simple d’ajouts et de stabilisations, dévoile une structure algébrique profonde : les configurations récurrentes forment un groupe abélien, et le groupe d’opérateurs d’ajout agit librement et transitivement sur cet ensemble. Cette interprétation fournit un outil élégant pour déchiffrer l’organisation interne du système, et souligne la richesse combinatoire du modèle.
+
+\subsection{Chaîne de Markov, invariance et mesure stationnaire}
+
+\noindent La chaîne de Markov que nous avons définie possède une classe récurrente unique \( R \), et par conséquent, sa mesure stationnaire \( \mu \) est concentrée sur \( R \). Nous allons maintenant montrer que \( \mu \) est simplement la mesure uniforme sur \( R \). Considérons :
+
+\[
+\mu = \frac{1}{|R|} \sum_{\eta \in R} \delta_{\eta}
+\]
+
+\noindent Puisque pour tout \( i \), l'opérateur \( a_i \) est une bijection de \( R \) dans lui-même, la mesure image \( \mu \circ a_i \) est à nouveau uniforme sur \( R \). Ainsi, \( \mu \) est invariante par chaque opérateur d'addition individuel \( a_i \), et donc aussi invariante par la chaîne de Markov.
+
+\noindent En fait, pour toute paire de fonctions \( f, g : \Omega \to \mathbb{R} \), on a :
+
+\begin{equation}
+\int f(\eta) g(a_i \eta) \, \mu(d\eta) = \int f(a_i^{-1} \eta) g(\eta) \, \mu(d\eta) \tag{2.7}
+\end{equation}
+Il s'agit d'une identité de changement de variable dans une intégrale par rapport à une mesure invariante sous l’action bijective $a_i$
+
+
+L'opérateur de transition de notre chaîne de Markov est donné par :
+
+\begin{equation}
+P f(\eta) = \frac{1}{|V|} \sum_{i \in V} f(a_i \eta) \tag{2.8}
+\end{equation}
+
+\noindent et donc, on obtient :
+
+\begin{equation}
+\int g \cdot P f \, d\mu = \int f \cdot P^* g \, d\mu \tag{2.9}
+\end{equation}
+
+\noindent avec :
+
+\begin{equation}
+P^* f(\eta) = \frac{1}{|V|} \sum_{i \in V} f(a_i^{-1} \eta) \tag{2.10}
+\end{equation}
+
+\noindent En substituant \( g \equiv 1 \) dans (2.9), on obtient que \( \mu \) est \textbf{stationnaire}. 
+De plus, si l’on considère la chaîne de Markov réciproque (stationnaire) \( \{ \eta_{-n}, n \in \mathbb{Z} \} \), alors son opérateur de transition est donné par (2.10). Par conséquent, la chaîne de Markov n’est \textbf{pas réversible}, mais \textbf{quasi-réversible}, c’est-à-dire que \( P \) et \( P^* \) commutent.
+
+\subsection{Toppling numbers}
+
+\noindent Si \( \eta \in H \) est une configuration (possiblement) instable, alors sa stabilisation consiste à soustraire des colonnes de la matrice \( \Delta \) correspondant aux sites instables. En effet, l'effet d'un "toppling" au site \( x \) peut s'écrire :
+
+\[
+T_x(\eta)(y) = \eta(y) - \Delta_{xy}
+\quad \text{pour } \eta(x) > 2.
+\]
+
+\noindent La stabilisation \( S(\eta) \) est entièrement déterminée par le fait que \( S \) est une composition de topplings "légaux" \( T_x \) (où "légal" signifie que seuls les sites instables sont autorisés à tomber), et que \( S(\eta) \) est stable.
+
+\medskip
+
+En résumé, nous avons étudié un modèle simple, mis en évidence des connexions avec les arbres couvrants, un groupe abélien.
+Il est remarquable que de nombreuses propriétés, que l’on peut déduire de manière très élémentaire dans ce modèle, restent valables de façon entièrement générale.
+%_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-
+
+
+%_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-
+%_-_-_-_-_-GENERALISATION_-_-_-_-_-
+
+\section{Tas de sable abélien de volume fini}
+
+\noindent Dans cette section, nous généralisons les résultats de la section précédente. 
+On considère un ensemble simplement connexe \( V \subseteq \mathbb{Z}^d \), par exemple \( V = [-n, n]^d \cap \mathbb{Z}^d \). En général, un tel ensemble est dit simplement connexe si le remplissage des cases autour de ses points donne un sous-ensemble simplement connexe de \( \mathbb{R}^d \).
+
+On définit comme matrice de toppling \( \Delta \) :
+\[
+\Delta_{xx} = deg(x) = 2d, \quad \Delta_{xy} = -1 \quad \text{si } |x - y| = 1, \quad x, y \in V.\]
+
+Une \textbf{configuration de hauteurs} est une application \( \eta : V \to \{1, 2, \dots\} \). L’ensemble de toutes les configurations de hauteurs est noté \( \mathcal{H} \). Une configuration \( \eta \in \mathcal{H} \) est dite stable si \( \eta(x) \leq \Delta_{xx} \) pour tout \( x \in V \). Un site \( x \) tel que \( \eta(x) > \Delta_{xx} \) est appelé instable.
+
+Le \emph{toppling} d’un site \( x \) est défini par :
+\begin{equation}
+T_x(\eta)(y) = \eta(y) - \Delta_{xy}. \tag{3.1}
+\end{equation}
+
+\noindent Cela signifie que le site \( x \) perd \( 2d \) grains et les distribue à ses voisins dans \( V \). Les sites de la frontière (ayant moins de \( 2d \) voisins) perdent des grains.
+
+\noindent Le toppling est \emph{légal} si \( x \) est instable, sinon il est \emph{illégal}. Il est facile de vérifier que si \( x \) et \( y \) sont instables, alors :
+\begin{equation}
+T_x T_y(\eta) = T_y T_x(\eta),\tag{3.2}
+\end{equation}
+ce qui signifie que \textbf{l’ordre des topplings n’influence pas le résultat}. C'est la propriété d'abéliannité élémentaire.
+
+\paragraph{Preuve :}
+
+On veut montrer que pour toute configuration \( \eta \), et pour tous sites \( x, y \), on a : \quad
+\[ 
+T_x T_y(\eta) = T_y T_x(\eta)
+\]Appliquons \( T_y \) puis \( T_x \) :
+
+\[
+T_x T_y(\eta)(w) = T_x\left(\eta(w) - \Delta_{yw}\right)
+= \left[\eta(w) - \Delta_{yw}\right] - \Delta_{xw}
+= \eta(w) - \Delta_{yw} - \Delta_{xw}
+\]
+
+\noindent De même, en appliquant \( T_x \) puis \( T_y \) :
+
+\[
+T_y T_x(\eta)(w) = T_y\left(\eta(w) - \Delta_{xw}\right)
+= \left[\eta(w) - \Delta_{xw}\right] - \Delta_{yw}
+= \eta(w) - \Delta_{xw} - \Delta_{yw}
+\]
+Dans les deux cas, on obtient :
+
+\[
+T_x T_y(\eta)(w) = T_y T_x(\eta)(w)
+= \eta(w) - \Delta_{xw} - \Delta_{yw}
+\]
+
+\noindent Ce qui montre que :
+
+\[
+T_x T_y(\eta) = T_y T_x(\eta)
+\quad \text{pour toute configuration } \eta.
+\]
+\hfill\(\Box\)
+
+\noindent 
+Revenons maintenant à la propriété (2.1).
+\paragraph{Preuve :}
+Nous voulons montrer que, $\forall \,\eta\in\mathcal{H}$, \( \forall \,i, j \),
+\[
+a_i a_j(\eta) = a_j a_i(\eta).
+\]
+
+Commençons par calculer explicitement les deux côtés de l’égalité :
+\vspace{-0.25cm}
+\begin{align*}
+a_i a_j(\eta) &= a_i\left(S(\eta + \delta_j)\right) = S\left(S(\eta + \delta_j) + \delta_i\right), \\
+a_j a_i(\eta) &= a_j\left(S(\eta + \delta_i)\right) = S\left(S(\eta + \delta_i) + \delta_j\right).
+\end{align*}
+
+\noindent Or, on sait que l’opérateur \( S \) est défini comme une suite de topplings légaux jusqu’à obtenir une configuration stable. 
+
+\noindent La \textbf{propriété d'abéliannité élémentaire} du modèle de tas de sable assure que l’ordre dans lequel les sites instables sont topplés n’influence pas la configuration finale stable obtenue.
+
+
+\noindent Cela implique que l’ajout de deux grains, l’un en \( i \) et l’autre en \( j \), donne le même résultat stable quelle que soit l’ordre d’ajout, autrement dit :
+
+\[
+S(S(\eta + \delta_j) + \delta_i) = S(S(\eta + \delta_i) + \delta_j) = S(\eta + \delta_i + \delta_j).
+\]
+
+\noindent Ainsi,
+\[
+a_i a_j(\eta) = a_j a_i(\eta).
+\]
+\hfill\(\Box\)
+
+Pour une configuration \( \eta \in \mathcal{H} \), on définit sa \textbf{stabilisation} comme :
+\begin{equation}
+S(\eta) = T_{x_1} \cdots T_{x_n}(\eta), \tag{3.3}
+\end{equation}
+où chaque toppling est légal, et \( S(\eta) \) est stable.
+
+Pour une suite de topplings \( T_{x_1} \cdots T_{x_n} \), on définit le \textbf{nombre de topplings} d’un site \( x \in V \) par :
+\begin{equation}
+n_x = \sum_{i=1}^n \mathbf{1}(x_i = x).\tag{3.4}
+\end{equation}
+
+\noindent La configuration résultante s’écrit alors :
+\begin{equation}
+T_{x_1} \cdots T_{x_n}(\eta) = \eta - \Delta n,\tag{3.5}
+\end{equation}
+où \( n \) est le vecteur des nombres de topplings pour chaque site de \( V \).
+
+\paragraph{Lemme 3.6}
+Soit \( \eta \in \mathcal{H} \) une configuration de hauteurs, et soit \( T_{x_1} \dots T_{x_n} \) une séquence de basculements légaux telle que la configuration résultante soit stable. Alors, les nombres de basculements \( n_x, x \in V \) sont maximaux.
+
+\noindent Autrement dit, pour toute autre séquence de basculements légaux \( T_{y_1} \dots T_{y_m} \), les nouveaux nombres de basculements \( n'_x \) vérifient :
+\[
+n'_x \leq n_x \quad \text{pour tout } x \in V.
+\]
+
+
+
+\noindent L'application de stabilisation $S$ est bien définie.
+En effet, supposons que \(T_{x_1} \ldots T_{x_n}\) et \(T_{y_1} \ldots T_{y_m}\) soient deux suites légales de topplings menant à une configuration stable. Alors, la configuration stable obtenue dépend \textbf{uniquement des nombres de topplings} effectués sur chaque site. 
+
+\noindent Par maximalité (voir \textbf{Lemme 3.6}), on a :
+\[
+n_x = m_x \quad \text{pour tout } x \in V, \tag{3.6}
+\] 
+
+\noindent pour les deux suites. Il en résulte que les configurations stables obtenues sont identiques.
+
+\vspace{0.5em}
+
+\noindent Cette proposition implique que, quel que soit l’ordre dans lequel on topple les sites instables d’une configuration de hauteurs donnée, à la fin, chaque site aura été topplé un nombre de fois fixé (indépendamment de l’ordre), et la configuration stable résultante sera indépendante de l’ordre choisi.
+
+\noindent \begin{definition*}
+Soit \( \eta \in \mathcal{H} \). Pour tout sous-ensemble \( W \subseteq V \), avec \( W \neq \emptyset \), on dit que la paire \( (W, \eta_W) \) est une \emph{sous-configuration interdite} (FSC) si, pour tout \( x \in W \), on a :
+\[
+\eta(x) \leq \sum_{y \in W \setminus \{x\}} (-\Delta_{xy}).
+\]
+\end{definition*}
+\noindent Si pour une configuration \( \eta \in \mathcal{H} \), il existe une FSC \( (W, \eta_W) \), alors on dit que \( \eta \) contient une sous-configuration interdite.
+
+\vspace{0.5em}
+
+Une configuration \( \eta \in \mathcal{H} \) est dite \textbf{permise} si elle ne contient aucune sous-configuration interdite.
+
+\noindent L’ensemble de toutes les configurations stables permises est noté \( \mathcal{R}_0 \).
+
+\noindent On peut tester si une configuration est permise via un algorithme local basé sur la recherche de FSC — ce qui permet une implémentation efficace.
+
+\vspace{0.5em}
+
+\noindent \textbf{Lemme utile:} 
+Soit \( A \subseteq \Omega \) tel que :
+
+\begin{itemize}
+  \item Il existe un sous-ensemble \( H \subseteq A \) ayant la propriété de groupe dans \( A \),
+  \item \( H \) est connecté à \( \mathcal{R} \),
+  \item \( A \) est stable par la dynamique : pour tout \( \eta \in A \) et tout site \( x \in V \), on a \( a_x(\eta) \in A \),
+\end{itemize}
+
+alors on a l'égalité :
+\[
+A = \mathcal{R}.
+\]
+
+\noindent \textbf{Théorème:} 
+Une configuration stable \( \eta \in \Omega \) est récurrente si et seulement si elle est permise.
+
+\vspace{1em}
+\textbf{Preuve.} 
+Considérons l'ensemble :
+\[
+H = \left\{ \prod_{x \in \partial V} a_x^{n_x},\ n_x \geq 0 \right\}.
+\]
+
+La restriction de \( H \) à \( \mathcal{R}_0 \) est un groupe. En effet, le produit définissant l’élément neutre
+\[
+e = \prod_{x \in \partial V} a_x^{2d - \alpha_V(x)}
+\]
+fait intervenir des puissances strictement positives de chaque opérateur \( a_x \), pour tout \( x \in \partial V \).
+
+\noindent \( \mathcal{R}_0 \) est \( H \)-connecté à \( \mathcal{R} \), et que \( \mathcal{R}_0 \) est stable par la dynamique. Par conséquent (On applique le lemme précédent), on a :
+\[
+\mathcal{R}_0 = \mathcal{R}.
+\]
+
+\noindent Ainsi, pour déterminer si une configuration stable est récurrente, il suffit d'exécuter le burning algorithm.
+
+\vspace{1em}
+
+\paragraph{Exemple - Stabilisation en dimension 3}
+
+\paragraph{Étape 0 : configuration initiale (1 site instable)}
+
+\begin{center}
+\begin{tikzpicture}[scale=1.2]
+% couche z = 0
+\drawcube{0}{3}{0}{0}
+\drawcube{1}{3}{0}{0}
+\drawcube{2}{3}{0}{0}
+\drawcube{0}{2}{0}{5}
+\drawcube{1}{2}{0}{6} % instable
+\drawcube{2}{2}{0}{2}
+\drawcube{0}{1}{0}{0}
+\drawcube{1}{1}{0}{7} % instable
+\drawcube{2}{1}{0}{1}
+
+% couche z = 1
+\drawcube{0}{3}{1}{0}
+\drawcube{1}{3}{1}{0}
+\drawcube{2}{3}{1}{0}
+\drawcube{0}{2}{1}{0}
+\drawcube{1}{2}{1}{0}
+\drawcube{2}{2}{1}{0}
+\drawcube{0}{1}{1}{0}
+\drawcube{1}{1}{1}{0}
+\drawcube{2}{1}{1}{0}
+\end{tikzpicture}
+\end{center}
+
+\vspace{0.3cm}
+\begin{center}
+\Huge$\Downarrow$
+\end{center}
+
+\paragraph{Étape 1 : Premier toppling}
+
+\begin{center}
+\begin{tikzpicture}[scale=1.2]
+% couche z = 0
+\drawcube{0}{3}{0}{0}
+\drawcube{1}{3}{0}{0}
+\drawcube{2}{3}{0}{0}
+\drawcube{0}{2}{0}{5}
+\drawcube{1}{2}{0}{7} % instable
+\drawcube{2}{2}{0}{2}
+\drawcube{0}{1}{0}{1}
+\drawcube{1}{1}{0}{1} % instable
+\drawcube{2}{1}{0}{2}
+
+% couche z = 1
+\drawcube{0}{3}{1}{0}
+\drawcube{1}{3}{1}{0}
+\drawcube{2}{3}{1}{0}
+\drawcube{0}{2}{1}{0}
+\drawcube{1}{2}{1}{0}
+\drawcube{2}{2}{1}{0}
+\drawcube{0}{1}{1}{0}
+\drawcube{1}{1}{1}{1}
+\drawcube{2}{1}{1}{0}
+\end{tikzpicture}
+\end{center}
+
+\vspace{0.3cm}
+\begin{center}
+\Huge$\Downarrow$
+\end{center}
+
+\paragraph{Étape 2 : Second toppling}
+
+\begin{center}
+\begin{tikzpicture}[scale=1.2]
+% couche z = 0
+\drawcube{0}{3}{0}{0}
+\drawcube{1}{3}{0}{1}
+\drawcube{2}{3}{0}{0}
+\drawcube{0}{2}{0}{6}
+\drawcube{1}{2}{0}{1} % instable
+\drawcube{2}{2}{0}{3}
+\drawcube{0}{1}{0}{1}
+\drawcube{1}{1}{0}{2} % instable
+\drawcube{2}{1}{0}{2}
+
+% couche z = 1
+\drawcube{0}{3}{1}{0}
+\drawcube{1}{3}{1}{0}
+\drawcube{2}{3}{1}{0}
+\drawcube{0}{2}{1}{0}
+\drawcube{1}{2}{1}{1}
+\drawcube{2}{2}{1}{0}
+\drawcube{0}{1}{1}{0}
+\drawcube{1}{1}{1}{1}
+\drawcube{2}{1}{1}{0}
+\end{tikzpicture}
+\end{center}
+
+Deux topplings ont propagé des grains vers leurs 6 voisins (avec dissipation). La configuration est stable.
+
+\paragraph{Stabilisation d'un cube }$3 \times 3 \times 3$\\
+
+\vspace{1em}
+
+\textbf{Étape 1 : Configuration initiale (un seul site instable au centre)}
+
+\begin{center}
+\begin{tikzpicture}[scale=1.2]
+% Front bottom layer
+\foreach \x in {0,1,2} {
+  \foreach \y in {0,1,2} {
+    \node[draw, minimum size=1cm] at (\x, \y) {};
+    \node at (\x, \y) {\small 2};
+  }
+}
+
+% Middle layer (layer 2)
+ \foreach \x in {0,1,2} {
+    \foreach \y in {0,1,2} {
+      \node[draw, minimum size=1cm] at (\x+4, \y) {};
+      \ifnum\x=1
+        \ifnum\y=1
+          \node[text=red] at (\x+4, \y) {\small 7};
+        \else
+          \node at (\x+4, \y) {\small 2};
+        \fi
+      \else
+        \node at (\x+4, \y) {\small 2};
+      \fi
+    }
+  }
+
+% Top layer (layer 3)
+\foreach \x in {0,1,2} {
+  \foreach \y in {0,1,2} {
+    \node[draw, minimum size=1cm] at (\x+8, \y) {};
+    \node at (\x+8, \y) {\small 2};
+  }
+}
+
+% Labels
+\node at (1, -1) {Couche $z = 1$};
+\node at (5, -1) {Couche $z = 2$};
+\node at (9, -1) {Couche $z = 3$};
+\end{tikzpicture}
+\end{center}
+
+\vspace{1em}
+
+\textbf{Étape 2 : Stabilisation – le centre se topple et distribue 6 grains à ses voisins}
+
+\begin{center}
+\begin{tikzpicture}[scale=1.2]
+% Front bottom layer
+\foreach \x/\y/\v in {
+  0/0/2, 1/0/2, 2/0/2,
+  0/1/2, 1/1/3, 2/1/2,
+  0/2/2, 1/2/2, 2/2/2
+} {
+  \node[draw, minimum size=1cm] at (\x, \y) {};
+  \node[text=\ifnum\v>2 red\else black\fi] at (\x, \y) {\small \v};
+}
+
+% Middle layer
+\foreach \x/\y/\v in {
+  0/0/2, 1/0/3, 2/0/2,
+  0/1/3, 1/1/1, 2/1/3,
+  0/2/2, 1/2/3, 2/2/2
+} {
+  \node[draw, minimum size=1cm] at (\x+4, \y) {};
+  \node[text=\ifnum\v>2 red\else black\fi] at (\x+4, \y) {\small \v};
+}
+
+% Top layer
+\foreach \x/\y/\v in {
+  0/0/2, 1/0/2, 2/0/2,
+  0/1/2, 1/1/3, 2/1/2,
+  0/2/2, 1/2/2, 2/2/2
+} {
+  \node[draw, minimum size=1cm] at (\x+8, \y) {};
+  \node[text=\ifnum\v>2 red\else black\fi] at (\x+8, \y) {\small \v};
+}
+
+% Labels
+\node at (1, -1) {Couche $z = 1$};
+\node at (5, -1) {Couche $z = 2$};
+\node at (9, -1) {Couche $z = 3$};
+\end{tikzpicture}
+\end{center}
+
+\vspace{1em}
+%_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-
+
+%_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-
+%_-_-_-_-_-Conclusion-_-_-_-_-
+
+\section{Conclusion}
+\noindent Ce travail s’est attaché à explorer en profondeur le modèle de tas de sable abélien, à la croisée des mathématiques discrètes, de la physique statistique et de la théorie des systèmes dynamiques. À partir de définitions simples, des grains de sable empilés sur les sommets d’un graphe, nous avons vu émerger des structures complexes, en formant un groupe abélien d’états récurrents, dont la cardinalité coïncide avec le nombre d’arbres couvrants du graphe sous-jacent. 
+En étudiant la stabilisation des configurations et les propriétés d’abélianité des topplings, nous avons mis en lumière une dynamique locale qui, à l’échelle globale, produit une auto-organisation rigoureuse. L’algorithme de brûlage s’est révélé être un outil décisif pour reconnaître les configurations récurrentes.
+Le modèle trouve par ailleurs des applications concrètes : par exemple, dans la modélisation de la propagation de surcharges dans des réseaux électriques ou informatiques. Une accumulation locale peut entraîner un effondrement partiel du système, à l’image d’un "toppling", suivi d’une cascade de rééquilibrages, une avalanche, que le modèle permet de simuler et d’anticiper. Ce type d'approche est également pertinent en neurosciences, pour décrire la propagation d’impulsions neuronales dans un réseau cérébral ou dans l’étude de tremblements de terre en géophysique. 
+Le modèle de tas de sable abélien offre ainsi de nombreuses perspectives possibles : généralisation à d’autres graphes, liens avec les marches aléatoires ou la théorie spectrale, ou encore applications aux réseaux complexes. En somme, ce modèle illustre de façon frappante comment une règle locale simple peut engendrer une dynamique globale riche, ouvrant la voie à une meilleure compréhension des phénomènes auto-organisés dans la nature comme dans les systèmes artificiels.
+
+%_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-
+
+%_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-
+%_-_-_-_-_-_REFERENCES-_-_-_-_-_-_-
+
+\begin{thebibliography}{9}
+
+\bibitem{BTW87}
+P.~Bak, C.~Tang, K.~Wiesenfeld.
+\newblock Self-organized criticality: An explanation of the $1/f$ noise.
+\newblock \emph{Physical Review Letters}, 59(4):381--384, 1987.
+
+\bibitem{BTW88}
+P.~Bak, C.~Tang, K.~Wiesenfeld.
+\newblock Self-organized criticality.
+\newblock \emph{Physical Review A}, 38(1):364--374, 1988.
+
+\bibitem{Dhar90}
+D.~Dhar.
+\newblock Self-organized critical state of sandpile automaton models.
+\newblock \emph{Physical Review Letters}, 64(14):1613--1616, 1990.
+
+\bibitem{MajumdarDhar92}
+S.~N.~Majumdar, D.~Dhar.
+\newblock Equivalence between the Abelian sandpile model and the $q\to0$ limit of the Potts model.
+\newblock \emph{Physica A}, 185:129--145, 1992.
+
+\bibitem{Priezzhev94}
+V.~B.~Priezzhev.
+\newblock Structure of two-dimensional sandpile. I. Height probabilities.
+\newblock \emph{Journal of Statistical Physics}, 74:955--979, 1994.
+
+\bibitem{MRZ01}
+R.~Meester, F.~Redig, D.~Znamenski.
+\newblock The Abelian sandpile; a mathematical introduction.
+\newblock \emph{Markov Processes and Related Fields}, 7:509--523, 2001. arXiv:cond-mat/0301481.
+
+\bibitem{Redig06}
+F.~Redig.
+\newblock Mathematical aspects of the abelian sandpile model.
+\newblock In A.~Bovier, F.~Dunlop, A.~van~Enter, F.~den~Hollander, J.~Dalibard (éd.), \emph{Mathematical Statistical Physics}, École d'été de physique des Houches, session LXXXIII. Elsevier, 2006.
+
+\end{thebibliography}
+
+\end{document}
